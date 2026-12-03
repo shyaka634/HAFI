@@ -7,6 +7,7 @@ import { AccessLoading } from "@/components/access-loading";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { invalidateHomeData } from "@/lib/home-data-client";
 import { useAppSession } from "@/providers/session-provider";
 
 type Category = { value: string; name: string; description: string };
@@ -52,6 +53,7 @@ export default function AdminCategoriesPage() {
       setName("");
       setDescription("");
       setNotice("Category added. It is now available in search and service submissions.");
+      invalidateHomeData();
       window.dispatchEvent(new Event("hafi:categories-updated"));
       await load();
     } catch {
@@ -89,6 +91,7 @@ export default function AdminCategoriesPage() {
       }
       cancelEdit();
       setNotice("Category name and description updated.");
+      invalidateHomeData();
       window.dispatchEvent(new Event("hafi:categories-updated"));
       await load();
     } catch {

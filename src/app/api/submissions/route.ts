@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { auditLogs, serviceSubmissions, services } from "@/lib/db/schema";
+import { auditLogs, serviceSubmissions, services, users } from "@/lib/db/schema";
 import { getCurrentUser } from "@/lib/auth/session";
 import { canSubmitForDistrict, isManager, isSuperAdmin } from "@/lib/permissions";
 import { RWANDA_PROVINCES } from "@/lib/rwanda";
@@ -14,9 +14,11 @@ export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
   if (isSuperAdmin(user)) {
-    return NextResponse.json(await db.select().from(serviceSubmissions).orderBy(desc(serviceSubmissions.createdAt)));
+    const rows = await db.select({ submission: serviceSubmissions, submittedByName: users.name, submittedByEmail: users.email }).from(serviceSubmissions).leftJoin(users, eq(serviceSubmissions.submittedBy, users.id)).orderBy(desc(serviceSubmissions.createdAt));
+    return NextResponse.json(rows.map(({ submission, submittedByName, submittedByEmail }) => ({ ...submission, submittedByName: submittedByName?.trim() || submittedByEmail })));
   } else if (isManager(user) && user.province) {
-    return NextResponse.json(await db.select().from(serviceSubmissions).where(inArray(serviceSubmissions.district, [...RWANDA_PROVINCES[user.province as keyof typeof RWANDA_PROVINCES]])).orderBy(desc(serviceSubmissions.createdAt)));
+    const rows = await db.select({ submission: serviceSubmissions, submittedByName: users.name, submittedByEmail: users.email }).from(serviceSubmissions).leftJoin(users, eq(serviceSubmissions.submittedBy, users.id)).where(inArray(serviceSubmissions.district, [...RWANDA_PROVINCES[user.province as keyof typeof RWANDA_PROVINCES]])).orderBy(desc(serviceSubmissions.createdAt));
+    return NextResponse.json(rows.map(({ submission, submittedByName, submittedByEmail }) => ({ ...submission, submittedByName: submittedByName?.trim() || submittedByEmail })));
   }
   return NextResponse.json(await db.select().from(serviceSubmissions).where(eq(serviceSubmissions.submittedBy, user.id)).orderBy(desc(serviceSubmissions.createdAt)));
 }

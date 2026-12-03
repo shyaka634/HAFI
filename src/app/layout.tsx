@@ -6,12 +6,12 @@ import { LocaleProvider } from "@/providers/locale-provider";
 import { SessionProvider } from "@/providers/session-provider";
 
 export const metadata: Metadata = {
-  title: "Hafi | Trusted services near you",
+  title: "FindHafi | Trusted services near you",
   description: "Search verified hospitals, pharmacies, restaurants and local services across Rwanda.",
-  applicationName: "Hafi",
+  applicationName: "FindHafi",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "Hafi" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "FindHafi" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

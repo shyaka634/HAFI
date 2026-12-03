@@ -1,6 +1,6 @@
 {
-  "name": "Hafi — Trusted services near you",
-  "short_name": "Hafi",
+  "name": "FindHafi - Trusted services near you",
+  "short_name": "FindHafi",
   "description": "Find trusted local services across Rwanda.",
   "start_url": "/",
   "scope": "/",

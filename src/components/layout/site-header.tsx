@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronUp, Globe2, Menu, MessageCircle, Moon, Sun, X } from "lucide-react";
+import { Globe2, Menu, MessageCircle, Moon, Sun, X } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,6 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreMenuRef = useRef<HTMLDivElement>(null);
-  const [navigationVisible, setNavigationVisible] = useState(true);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [topBanners, setTopBanners] = useState<Record<TopPlacement, HeaderDiscovery[]>>({ TOP: [], TOP_SECONDARY: [] });
   const [rightBannerIndex, setRightBannerIndex] = useState(0);
@@ -66,10 +65,6 @@ export function SiteHeader() {
     const savedTheme = window.localStorage.getItem("rwanda-service-theme");
     const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     applyTheme(savedTheme === "dark" || savedTheme === "light" ? savedTheme : preferredTheme);
-  }, []);
-
-  useEffect(() => {
-    setNavigationVisible(window.localStorage.getItem("rwanda-service-navigation") !== "hidden");
   }, []);
 
   useEffect(() => {
@@ -115,48 +110,34 @@ export function SiteHeader() {
     window.location.assign("/");
   }
 
-  function toggleNavigationVisibility() {
-    setNavigationVisible((visible) => {
-      const next = !visible;
-      window.localStorage.setItem("rwanda-service-navigation", next ? "visible" : "hidden");
-      if (!next) { setOpen(false); setMoreOpen(false); }
-      return next;
-    });
-  }
-
   function resetHomeSearch() {
     if (pathname === "/") window.dispatchEvent(new Event("hafi:home-reset"));
   }
 
   const themeLabel = theme === "dark" ? t("useLightMode") : t("useDarkMode");
-  const navigationLabel = navigationVisible ? t("hideNavigation") : t("showNavigation");
-
   if (pathname === "/") return (
     <>
       <header className="hafi-home-header">
         <div className="hafi-home-header-inner">
           <Link className="hafi-home-brand" href="/" onClick={() => { resetHomeSearch(); setOpen(false); setMoreOpen(false); }}>
             <BrandMark className="h-[54px] w-[54px] shrink-0" />
-            <span><strong>Hafi</strong><small>{t("brandTagline")}</small></span>
+            <span><strong>FindHafi</strong><small>{t("brandTagline")}</small></span>
           </Link>
-          {navigationVisible && <nav aria-label={t("toggleNavigation")} className="hafi-home-nav">
+          <nav aria-label={t("toggleNavigation")} className="hafi-home-nav">
             {primaryLinks.map((link) => <Link href={link.href} key={link.href} onClick={() => { if (link.href === "/") resetHomeSearch(); setMoreOpen(false); }}>{link.label}</Link>)}
             {overflowLinks.length ? <div className="hafi-home-overflow" ref={moreMenuRef}>
               <button aria-expanded={moreOpen} aria-label="More navigation" className="hafi-home-overflow-toggle" onClick={() => setMoreOpen((isOpen) => !isOpen)} title="More navigation" type="button">{moreOpen ? <X size={18} /> : <Menu size={18} />}</button>
               {moreOpen ? <div className="hafi-home-overflow-menu">{overflowLinks.map((link) => <Link href={link.href} key={link.href} onClick={() => { if (link.href === "/") resetHomeSearch(); setMoreOpen(false); }}>{link.label}</Link>)}</div> : null}
             </div> : null}
-          </nav>}
+          </nav>
           <div className="hafi-home-header-actions">
-            <button aria-label={navigationLabel} aria-pressed={navigationVisible} className="hafi-header-icon" onClick={toggleNavigationVisibility} title={navigationLabel} type="button">{navigationVisible ? <ChevronUp size={18} /> : <ChevronDown size={18} />}</button>
-            {navigationVisible && <>
-              <button aria-label={themeLabel} className="hafi-header-icon" onClick={() => applyTheme(theme === "dark" ? "light" : "dark")} title={themeLabel} type="button">{theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}</button>
-              <div aria-label={t("language")} className="hafi-language" role="group"><button aria-pressed={locale === "en"} onClick={() => setLocale("en")} type="button">EN</button><button aria-pressed={locale === "rw"} onClick={() => setLocale("rw")} type="button">RW</button></div>
-              {user ? <button className="hafi-header-signin" onClick={signOut} type="button">{t("signOut")}</button> : <Link className="hafi-header-signin" href="/sign-in">{t("signIn")}</Link>}
-              <button aria-expanded={open} aria-label={t("toggleNavigation")} className="hafi-header-icon hafi-mobile-menu" onClick={() => setOpen(!open)} type="button">{open ? <X size={18} /> : <Menu size={18} />}</button>
-            </>}
+            <button aria-label={themeLabel} className="hafi-header-icon" onClick={() => applyTheme(theme === "dark" ? "light" : "dark")} title={themeLabel} type="button">{theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}</button>
+            <div aria-label={t("language")} className="hafi-language" role="group"><button aria-pressed={locale === "en"} onClick={() => setLocale("en")} type="button">EN</button><button aria-pressed={locale === "rw"} onClick={() => setLocale("rw")} type="button">RW</button></div>
+            {user ? <button className="hafi-header-signin" onClick={signOut} type="button">{t("signOut")}</button> : <Link className="hafi-header-signin" href="/sign-in">{t("signIn")}</Link>}
+            <button aria-expanded={open} aria-label={t("toggleNavigation")} className="hafi-header-icon hafi-mobile-menu" onClick={() => setOpen(!open)} type="button">{open ? <X size={18} /> : <Menu size={18} />}</button>
           </div>
         </div>
-        {navigationVisible && open && <nav aria-label={t("toggleNavigation")} className="hafi-home-mobile-nav">{links.map((link) => <Link href={link.href} key={link.href} onClick={() => { if (link.href === "/") resetHomeSearch(); setOpen(false); }}>{link.label}</Link>)}</nav>}
+        {open && <nav aria-label={t("toggleNavigation")} className="hafi-home-mobile-nav">{links.map((link) => <Link href={link.href} key={link.href} onClick={() => { if (link.href === "/") resetHomeSearch(); setOpen(false); }}>{link.label}</Link>)}</nav>}
       </header>
       <div className="hafi-home-banners"><div className="hafi-home-banner-grid">
         <HomeBanner discovery={topBanners.TOP[0] ?? null} fallbackDescription={t("latestOffersDescription")} fallbackTitle={t("latestOffers")} />
@@ -178,13 +159,10 @@ export function SiteHeader() {
               <BrandMark className="h-12 w-12" />
             </span>
             <span className="min-w-0">
-              <span className="block text-[27px] font-extrabold tracking-tight text-ink">Hafi</span>
+              <span className="block text-[27px] font-extrabold tracking-tight text-ink">FindHafi</span>
               <span className="block -mt-0.5 text-[21px] font-medium leading-tight text-forest-700">{t("brandTagline")}</span>
             </span>
           </Link>
-          <button aria-label={navigationLabel} aria-pressed={navigationVisible} className="hafi-interior-control grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-forest-200 hover:bg-forest-50 hover:text-forest-700" onClick={toggleNavigationVisibility} title={navigationLabel} type="button">
-            {navigationVisible ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
-          </button>
         </div>
 
         <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
@@ -193,7 +171,7 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {navigationVisible ? <div className="hafi-interior-nav-bar border-t border-slate-200/80 bg-white/75">
+      <div className="hafi-interior-nav-bar border-t border-slate-200/80 bg-white/75">
         <div className="mx-auto flex min-h-[62px] max-w-7xl items-center gap-3 px-4 py-2 sm:px-6 lg:px-8">
           <nav aria-label={t("toggleNavigation")} className="hafi-interior-links hidden min-w-0 items-center gap-1 lg:flex">
             {primaryLinks.map((link) => <Link className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-ink" href={link.href} key={link.href} onClick={() => { if (link.href === "/") resetHomeSearch(); setMoreOpen(false); }}>{link.label}</Link>)}
@@ -218,7 +196,7 @@ export function SiteHeader() {
             </button>
           </div>
         </div>
-      </div> : null}
+      </div>
 
       {open ? <div className="hafi-interior-mobile border-t border-slate-100 bg-white px-4 py-3 lg:hidden">
         <nav className="hafi-interior-links mx-auto flex max-w-7xl flex-col gap-1">
