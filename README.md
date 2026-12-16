@@ -94,6 +94,7 @@ CLOUDINARY_API_KEY="your_cloudinary_api_key"
 CLOUDINARY_API_SECRET="your_cloudinary_api_secret"
 UPSTASH_REDIS_REST_URL="https://your-redis-instance.upstash.io"
 UPSTASH_REDIS_REST_TOKEN="your_upstash_redis_rest_token"
+NEXT_PUBLIC_GA_ID="G-XXXXXXXXXX"
 ```
 
 Never commit `.env.local`, database URLs, passwords, or authentication secrets. The included `.gitignore` prevents this by default.
@@ -168,6 +169,10 @@ Super administrators can publish top-banner and side-banner discoveries. A disco
 - Videos: MP4, WebM, or Ogg, up to 8 MB
 
 New media uploads use Cloudinary automatically when its environment variables are configured. Existing data URLs continue to work, so no current banner or service photo is lost. Cloudinary uploads return a public HTTPS URL which is stored in the existing media field instead of the Base64 file content.
+
+## Visitor analytics
+
+To measure visitors by page, create a Google Analytics 4 web data stream for the deployed site and set `NEXT_PUBLIC_GA_ID` to its Measurement ID (for example, `G-XXXXXXXXXX`) in your hosting provider and `.env.local`. Analytics is disabled when this value is absent. In Google Analytics, see **Reports → Engagement → Pages and screens**, then use **Active users** for the estimated number of distinct people who visited each page and **Views** for total page visits.
 
 ## Performance and scale
 
