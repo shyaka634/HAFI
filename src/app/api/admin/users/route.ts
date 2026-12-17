@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   const user = await getCurrentUser();
   if (!isSuperAdmin(user)) return NextResponse.json({ error: "Super administrator access required." }, { status: 403 });
   const archived = new URL(request.url).searchParams.get("archived") === "true";
-  const rows = await db.select({ id: users.id, name: users.name, email: users.email, role: users.role, province: users.province, district: users.district, archivedAt: users.archivedAt, createdAt: users.createdAt }).from(users).where(archived ? isNotNull(users.archivedAt) : isNull(users.archivedAt)).orderBy(asc(users.email));
+  const rows = await db.select({ id: users.id, name: users.name, email: users.email, phone: users.phone, role: users.role, province: users.province, district: users.district, archivedAt: users.archivedAt, createdAt: users.createdAt }).from(users).where(archived ? isNotNull(users.archivedAt) : isNull(users.archivedAt)).orderBy(asc(users.email));
   return NextResponse.json(rows);
 }
 
@@ -66,14 +66,14 @@ export async function POST(request: Request) {
   const [member] = await db.select({ id: users.id }).from(users).where(eq(users.email, data.email)).limit(1);
   if (!member) return NextResponse.json({ error: "The account was created, but its staff role could not be assigned." }, { status: 500 });
 
-  await db.update(users).set({ role: data.role, district, province, updatedAt: new Date() }).where(eq(users.id, member.id));
+  await db.update(users).set({ role: data.role, district, province, phone: data.phone, updatedAt: new Date() }).where(eq(users.id, member.id));
   await db.insert(auditLogs).values({
     id: createId(),
     actorId: actor!.id,
     action: data.role === "SUPER_ADMIN" ? "SUPER_ADMIN_CREATED" : "USER_CREATED",
     entityType: "User",
     entityId: member.id,
-    details: { email: data.email, role: data.role, district, province },
+    details: { email: data.email, phone: data.phone, role: data.role, district, province },
   });
 
   return NextResponse.json({ ok: true, id: member.id }, { status: 201 });

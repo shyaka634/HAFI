@@ -35,5 +35,7 @@ export async function GET(request: NextRequest) {
   const nearbyResults = parsed.data.nearby && point
     ? result.filter((service) => (service.distanceKm ?? Infinity) <= NEARBY_RADIUS_KM).slice(0, 20)
     : result;
-  return NextResponse.json(nearbyResults, { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60" } });
+  // Views are recorded separately by the browser after a card is shown. That
+  // lets a browser count each category or place only once for that visitor.
+  return NextResponse.json(nearbyResults, { headers: { "Cache-Control": "no-store" } });
 }

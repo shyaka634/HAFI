@@ -83,6 +83,7 @@ export default function SubmitServicePage() {
       setSearchingServices(true);
       try {
         const parameters = new URLSearchParams({ name: searchTerm, district: form.district, category: form.category });
+        parameters.set("trackViews", "false");
         const response = await fetch(`/api/services?${parameters}`, { signal: controller.signal });
         const matches = response.ok ? await response.json() as ExistingService[] : [];
         setServiceMatches(matches);

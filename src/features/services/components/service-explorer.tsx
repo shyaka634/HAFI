@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, Crosshair, Map, Search } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Crosshair, Eye, Map, Search } from "lucide-react";
 import { RWANDA_DISTRICTS } from "@/lib/rwanda";
 import { SERVICE_CATEGORIES, type ServiceCategory } from "@/lib/types";
 import { useLocale } from "@/providers/locale-provider";
@@ -27,6 +27,69 @@ const homeCopy = {
 
 type SearchOptions = Partial<{ category: ServiceCategory | ""; name: string; district: string; nearby: boolean }>;
 type Discovery = PublicDiscovery;
+type ViewTrackingResponse = { categories: Record<string, number>; services: Record<string, number> };
+
+const pendingViewKeys = new Set<string>();
+const inMemorySeenViewKeys = new Set<string>();
+
+function storageKey(kind: "category" | "service") {
+  return `findhafi:seen-${kind}-views`;
+}
+
+function seenViewIds(kind: "category" | "service") {
+  try {
+    const stored = window.localStorage.getItem(storageKey(kind));
+    const parsed: unknown = stored ? JSON.parse(stored) : [];
+    return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function markViewsSeen(kind: "category" | "service", ids: string[]) {
+  if (!ids.length) return;
+  ids.forEach((id) => inMemorySeenViewKeys.add(`${kind}:${id}`));
+  try {
+    const values = Array.from(new Set(seenViewIds(kind).concat(ids)));
+    window.localStorage.setItem(storageKey(kind), JSON.stringify(values));
+  } catch {
+    // A browser that blocks storage still sees the directory; its views just
+    // cannot be remembered beyond the current page visit.
+  }
+}
+
+function untrackedViews(kind: "category" | "service", ids: string[]) {
+  const seen = seenViewIds(kind);
+  return Array.from(new Set(ids)).filter((id) => {
+    const key = `${kind}:${id}`;
+    return !seen.includes(id) && !inMemorySeenViewKeys.has(key) && !pendingViewKeys.has(key);
+  });
+}
+
+async function trackViewsOnce({ category, services }: { category?: string; services: string[] }): Promise<ViewTrackingResponse | null> {
+  const categories = category ? untrackedViews("category", [category]) : [];
+  const serviceIds = untrackedViews("service", services);
+  if (!categories.length && !serviceIds.length) return null;
+
+  const pendingKeys = categories.map((value) => `category:${value}`).concat(serviceIds.map((value) => `service:${value}`));
+  pendingKeys.forEach((key) => pendingViewKeys.add(key));
+  try {
+    const response = await fetch("/api/views", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ categories, services: serviceIds }),
+    });
+    const data = await response.json().catch(() => null) as ViewTrackingResponse | null;
+    if (!response.ok || !data || typeof data.categories !== "object" || typeof data.services !== "object") return null;
+    markViewsSeen("category", Object.keys(data.categories));
+    markViewsSeen("service", Object.keys(data.services));
+    return data;
+  } catch {
+    return null;
+  } finally {
+    pendingKeys.forEach((key) => pendingViewKeys.delete(key));
+  }
+}
 
 export function ServiceExplorer() {
   const { locale } = useLocale();
@@ -46,6 +109,7 @@ export function ServiceExplorer() {
   const [categories, setCategories] = useState<string[]>([...SERVICE_CATEGORIES]);
   const [categoryNames, setCategoryNames] = useState<Record<string, string>>({});
   const [categoryDescriptions, setCategoryDescriptions] = useState<Record<string, string>>({});
+  const [categoryViews, setCategoryViews] = useState<Record<string, number>>({});
 
   useEffect(() => {
     let active = true;
@@ -56,6 +120,7 @@ export function ServiceExplorer() {
       if (data.categories.length) setCategories(data.categories);
       setCategoryNames(data.categoryNames ?? {});
       setCategoryDescriptions(data.categoryDescriptions ?? {});
+      setCategoryViews(data.categoryViews ?? {});
     };
     const loadDirectory = (fresh = false) => loadHomeData({ fresh })
       .then((data) => {
@@ -95,9 +160,20 @@ export function ServiceExplorer() {
     if (filters.nearby) params.set("nearby", "true");
     try {
       const query = params.toString();
-      const response = await fetch(`/api/services${query ? `?${query}` : ""}`); const data = await response.json();
-      if (!response.ok) throw new Error(data.error);
-      setResults(data); setNearbySearch(Boolean(filters.nearby)); setSearched(true);
+      const response = await fetch(`/api/services${query ? `?${query}` : ""}`);
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(typeof data?.error === "string" ? data.error : "Search is unavailable.");
+      if (!Array.isArray(data)) throw new Error("Search returned an invalid response.");
+      const searchResults = data as Service[];
+      setResults(searchResults); setNearbySearch(Boolean(filters.nearby)); setSearched(true);
+      void trackViewsOnce({ category: filters.category || undefined, services: searchResults.map((service) => service.id) }).then((viewCounts) => {
+        if (!viewCounts) return;
+        setCategoryViews((current) => ({ ...current, ...viewCounts.categories }));
+        setResults((current) => current.map((service) => {
+          const viewCount = viewCounts.services[service.id];
+          return typeof viewCount === "number" ? { ...service, viewCount } : service;
+        }));
+      });
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Search is unavailable."); }
     finally { setSearching(false); }
   }
@@ -131,7 +207,7 @@ export function ServiceExplorer() {
             <div className="hafi-section-heading"><h2>{copy.categoryHeading}</h2></div>
             <div className="hafi-category-list">{categories.map((value) => {
               const description = categoryDescription(value, locale, categoryDescriptions[value]);
-              return <button className="hafi-category-row" key={value} onClick={() => { setCategory(value); search({ category: value }); }} type="button"><span><span className="hafi-category-name">{categoryNames[value] || categoryLabel(value, locale)}</span>{description ? <span className="hafi-category-description">{description}</span> : null}</span><ArrowRight aria-hidden="true" className="hafi-category-arrow" size={17} /></button>;
+              return <button className="hafi-category-row" key={value} onClick={() => { setCategory(value); search({ category: value }); }} type="button"><span><span className="hafi-category-name">{categoryNames[value] || categoryLabel(value, locale)}</span>{description ? <span className="hafi-category-description">{description}</span> : null}<span className="hafi-category-views"><Eye aria-hidden="true" size={14} />{(categoryViews[value] ?? 0).toLocaleString()} views</span></span><ArrowRight aria-hidden="true" className="hafi-category-arrow" size={17} /></button>;
             })}</div>
           </section>
           <DiscoveryRail copy={copy} hasMore={hasMoreDiscoveries} items={discoveries} loading={discoveriesLoading} />

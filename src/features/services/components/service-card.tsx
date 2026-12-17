@@ -1,4 +1,4 @@
-import { MapPin, Phone } from "lucide-react";
+import { Eye, MapPin, Phone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { DirectionsButton } from "@/features/services/components/directions-button";
 import { categoryLabel } from "@/features/services/service-category-copy";
@@ -35,7 +35,7 @@ export function ServiceCard({ categoryName, onRoute, service }: { categoryName?:
       <div className="hafi-result-content">
         <div className="hafi-result-meta">
           <span className="hafi-result-category">{categoryName || categoryLabel(service.category, locale)}</span>
-          {typeof service.distanceKm === "number" && <span className="hafi-result-distance">{service.distanceKm.toFixed(1)} km</span>}
+          <span className="flex items-center gap-3"><span className="hafi-result-views"><Eye aria-hidden="true" size={14} />{service.viewCount.toLocaleString()} views</span>{typeof service.distanceKm === "number" && <span className="hafi-result-distance">{service.distanceKm.toFixed(1)} km</span>}</span>
         </div>
         <h3 className="hafi-result-name">{service.name}</h3>
         {service.about ? <>

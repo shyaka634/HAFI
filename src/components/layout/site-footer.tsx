@@ -43,6 +43,8 @@ export function SiteFooter() {
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-slate-500 lg:justify-end">
           <Link className="hover:text-forest-700" href="/discoveries">{t("discoveries")}</Link>
+          <Link className="hover:text-forest-700" href="/terms">Terms &amp; Conditions</Link>
+          <Link className="hover:text-forest-700" href="/privacy">Privacy Policy</Link>
           <span className="inline-flex items-center gap-1"><ShieldCheck className="h-4 w-4 text-forest-600" /> {t("verifiedCommunityData")}</span>
           <span className="w-full text-xs text-slate-400 lg:text-right">{"©"} {new Date().getFullYear()} FindHafi. All rights reserved.</span>
         </div>

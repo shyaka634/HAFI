@@ -16,7 +16,11 @@
     "db:media-metadata": "node --env-file=.env.local scripts/add-discovery-media-metadata.mjs",
     "db:service-about": "node --env-file=.env.local scripts/add-service-about.mjs",
     "db:category-descriptions": "node --env-file=.env.local scripts/add-service-category-descriptions.mjs",
-    "db:category-names": "node --env-file=.env.local scripts/add-service-category-names.mjs"
+    "db:category-names": "node --env-file=.env.local scripts/add-service-category-names.mjs",
+    "db:legal-documents": "node --env-file=.env.local scripts/add-legal-documents.mjs",
+    "db:view-counts": "node --env-file=.env.local scripts/add-view-counts.mjs",
+    "db:submission-super-admin-updates": "node --env-file=.env.local scripts/add-super-admin-submission-updates.mjs",
+    "db:staff-phone-numbers": "node --env-file=.env.local scripts/add-staff-phone-numbers.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.1",

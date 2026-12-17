@@ -46,6 +46,7 @@ export default function AdminDashboardPage() {
       <Link className="hafi-dashboard-shortcut" href="/admin/team"><span><strong>Manage active staff</strong><small>Assign roles and territories.</small></span><ArrowRight aria-hidden="true" size={16} /></Link>
       <Link className="hafi-dashboard-shortcut" href="/admin/team/archived"><span><strong>Archived staff ({report.archivedStaff})</strong><small>Review and reactivate former staff.</small></span><ArrowRight aria-hidden="true" size={16} /></Link>
       <Link className="hafi-dashboard-shortcut" href="/admin/categories"><span><strong>Manage service categories</strong><small>Add categories for new kinds of services.</small></span><ArrowRight aria-hidden="true" size={16} /></Link>
+      <Link className="hafi-dashboard-shortcut" href="/admin/legal"><span><strong>Manage legal documents</strong><small>Update the Privacy Policy and Terms and Conditions.</small></span><ArrowRight aria-hidden="true" size={16} /></Link>
     </div></section>
   </div></div>;
 }

@@ -2,7 +2,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { listServiceCategoryDetails } from "@/features/services/service-categories";
 import { db } from "@/lib/db";
-import { discoveries } from "@/lib/db/schema";
+import { discoveries, serviceCategoryViews } from "@/lib/db/schema";
 import { publicDiscovery } from "@/lib/public-discovery";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
@@ -35,23 +35,25 @@ export async function GET(request: NextRequest) {
   if (limited) return limited;
 
   try {
-    const [categoryDetails, top, topSecondary, side] = await Promise.all([
+    const [categoryDetails, categoryViewRows, top, topSecondary, side] = await Promise.all([
       listServiceCategoryDetails(),
+      db.select({ category: serviceCategoryViews.category, viewCount: serviceCategoryViews.viewCount }).from(serviceCategoryViews),
       publishedDiscoveries("TOP", 1),
       publishedDiscoveries("TOP_SECONDARY", 6),
       // Fetch one extra item to know whether the directory has more to show.
       publishedDiscoveries("SIDE", 16),
     ]);
-    const refreshRequested = request.nextUrl.searchParams.has("refresh");
-
     return NextResponse.json(
       {
         categories: categoryDetails.map((category) => category.value),
         categoryNames: Object.fromEntries(categoryDetails.map((category) => [category.value, category.name])),
         categoryDescriptions: Object.fromEntries(categoryDetails.map((category) => [category.value, category.description])),
+        categoryViews: Object.fromEntries(categoryViewRows.map((category) => [category.category, category.viewCount])),
         discoveries: { top, topSecondary, side: side.slice(0, 15), sideHasMore: side.length > 15 },
       },
-      { headers: { "Cache-Control": refreshRequested ? "no-store" : "public, s-maxage=60, stale-while-revalidate=300" } },
+      // View totals should not remain behind a CDN cache after someone opens a
+      // category, while the browser still keeps this response for its session.
+      { headers: { "Cache-Control": "no-store" } },
     );
   } catch {
     return NextResponse.json({ error: "Home content could not be loaded." }, { status: 503 });

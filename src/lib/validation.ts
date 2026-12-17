@@ -77,6 +77,24 @@ export const reviewSchema = z.object({
   reviewNote: optionalText(1000),
 });
 
+export const superAdminSubmissionUpdateSchema = z.object({
+  name: requiredText(120),
+  category: categoryValueSchema,
+  district: z.string().refine(isRwandaDistrict, "Choose a valid district."),
+  sector: optionalText(100),
+  address: optionalText(240),
+  phone: optionalText(30),
+  about: optionalText(1000),
+  photoUrl: z.preprocess(
+    (value) => value === "" ? undefined : value,
+    z.string().trim().refine(isSafeRemoteImageUrl, "Use a valid place photo URL.").optional(),
+  ),
+  latitude: z.number().min(-2.95).max(-1),
+  longitude: z.number().min(28.8).max(30.9),
+  notes: optionalText(1000),
+  adminNote: optionalText(1000),
+});
+
 export const feedbackSchema = z.object({
   message: requiredText(1000),
   name: requiredText(100),
@@ -89,6 +107,7 @@ const staffAssignmentFields = {
   role: z.enum(["USER", "AGENT", "PROVINCE_MANAGER"]),
   district: z.string().optional(),
   province: z.string().optional(),
+  phone: optionalInternationalPhone,
 };
 
 function validateStaffAssignment(
@@ -115,4 +134,5 @@ export const staffCreationSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(320),
   password: z.string().min(8).max(128),
   ...staffCreationFields,
+  phone: internationalPhone,
 }).superRefine(validateStaffAssignment);

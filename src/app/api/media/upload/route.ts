@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   if ((kind !== "service" && kind !== "discovery") || !(file instanceof File)) {
     return NextResponse.json({ error: "Choose a valid media file." }, { status: 400 });
   }
-  if (kind === "service" && !isAgent(user)) return NextResponse.json({ error: "Only district agents can upload place photos." }, { status: 403 });
+  if (kind === "service" && !isAgent(user) && !isSuperAdmin(user)) return NextResponse.json({ error: "Only district agents and super administrators can upload place photos." }, { status: 403 });
   if (kind === "discovery" && !isSuperAdmin(user)) return NextResponse.json({ error: "Super administrator access required." }, { status: 403 });
 
   const allowedTypes = kind === "service" ? SERVICE_IMAGE_TYPES : DISCOVERY_IMAGE_TYPES;

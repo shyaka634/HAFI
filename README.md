@@ -134,6 +134,10 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run db:generate` | Creates Drizzle migration files. |
 | `npm run db:migrate` | Applies database migrations. |
 | `npm run db:indexes` | Creates the safe, idempotent production indexes used by search, map, staff, and review queries. |
+| `npm run db:legal-documents` | Creates storage for the editable Privacy Policy and Terms and Conditions. |
+| `npm run db:view-counts` | Adds the public view counters for service categories and places. |
+| `npm run db:submission-super-admin-updates` | Adds super-administrator updates and staff notifications for service submissions. |
+| `npm run db:staff-phone-numbers` | Adds telephone-number storage for team accounts. |
 
 Run the following before opening a pull request or deploying:
 

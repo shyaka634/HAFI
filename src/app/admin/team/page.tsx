@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Archive, ChevronDown, MailCheck, MapPinned, ShieldCheck, UserMinus, UserPlus, UserRoundCog, UsersRound } from "lucide-react";
+import { Archive, ChevronDown, MailCheck, MapPinned, Phone, ShieldCheck, UserMinus, UserPlus, UserRoundCog, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,7 @@ type Member = {
   id: string;
   name: string | null;
   email: string;
+  phone: string | null;
   role: Role;
   district: string | null;
   province: string | null;
@@ -104,6 +105,7 @@ export default function TeamPage() {
         role: data.get("role"),
         district: data.get("district") || undefined,
         province: data.get("province") || undefined,
+        phone: data.get("phone") || undefined,
       }),
     });
     const result = await response.json();
@@ -163,6 +165,7 @@ export default function TeamPage() {
         <form className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3" onSubmit={(event) => { event.preventDefault(); submitCreateForm(event.currentTarget); }} ref={createFormRef}>
           <Input name="name" placeholder="Full name" required />
           <Input name="email" onChange={() => setVerificationEmail(null)} placeholder="Email address" required type="email" />
+          <Input autoComplete="tel" name="phone" placeholder="Telephone number, e.g. +250 7..." required type="tel" />
           <Input minLength={8} name="password" placeholder="Temporary password (8+ characters)" required type="password" />
           <select className="h-11 rounded-xl border bg-white px-3 text-sm" defaultValue="AGENT" name="role">
             <option value="AGENT">District agent</option>
@@ -244,7 +247,7 @@ function StaffDirectoryCard({ defaultOpen, deactivatingId, icon: Icon, members, 
                   {groupMembers.map((member) => (
                     <li className="py-4" key={member.id}>
                       <form
-                        className="grid items-end gap-3 xl:grid-cols-[minmax(0,1.3fr)_1fr_1fr_1fr_auto_auto]"
+                        className="grid items-end gap-3 xl:grid-cols-[minmax(0,1.3fr)_minmax(10rem,.9fr)_1fr_1fr_1fr_auto_auto]"
                         onSubmit={(event) => {
                           event.preventDefault();
                           onSave(member, event.currentTarget);
@@ -253,7 +256,9 @@ function StaffDirectoryCard({ defaultOpen, deactivatingId, icon: Icon, members, 
                         <div>
                           <p className="font-extrabold text-ink">{member.name || member.email}</p>
                           <p className="text-sm text-slate-500">{member.email}</p>
+                          <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-slate-600"><Phone className="h-3.5 w-3.5 text-forest-700" />{member.phone || "Telephone number not added"}</p>
                         </div>
+                        <Input autoComplete="tel" defaultValue={member.phone ?? ""} name="phone" placeholder="Telephone number" type="tel" />
                         <select className="h-11 rounded-xl border bg-white px-3 text-sm" defaultValue={member.role} name="role">
                           <option value="AGENT">District agent</option>
                           <option value="PROVINCE_MANAGER">Province manager</option>

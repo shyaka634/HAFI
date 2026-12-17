@@ -10,6 +10,7 @@ export type Service = {
   phone: string | null;
   about: string | null;
   imageBase64: string | null;
+  viewCount: number;
   latitude: number;
   longitude: number;
   distanceKm?: number;

@@ -4,6 +4,7 @@ export type HomeData = {
   categories: string[];
   categoryNames: Record<string, string>;
   categoryDescriptions: Record<string, string>;
+  categoryViews: Record<string, number>;
   discoveries: {
     top: PublicDiscovery[];
     topSecondary: PublicDiscovery[];

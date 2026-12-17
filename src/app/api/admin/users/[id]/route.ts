@@ -39,8 +39,8 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
     const [{ total }] = await db.select({ total: count() }).from(users).where(and(eq(users.role, "PROVINCE_MANAGER"), eq(users.province, managerProvince), isNull(users.archivedAt)));
     if (total >= 1) return NextResponse.json({ error: "This province already has a manager." }, { status: 409 });
   }
-  await db.update(users).set({ role: data.role, district, province, updatedAt: new Date() }).where(eq(users.id, target.id));
-  await db.insert(auditLogs).values({ id: createId(), actorId: actor!.id, action: "USER_ROLE_UPDATED", entityType: "User", entityId: target.id, details: { role: data.role, district, province } });
+  await db.update(users).set({ role: data.role, district, province, phone: data.phone ?? null, updatedAt: new Date() }).where(eq(users.id, target.id));
+  await db.insert(auditLogs).values({ id: createId(), actorId: actor!.id, action: "USER_ROLE_UPDATED", entityType: "User", entityId: target.id, details: { role: data.role, district, province, phone: data.phone ?? null } });
   return NextResponse.json({ ok: true });
 }
 

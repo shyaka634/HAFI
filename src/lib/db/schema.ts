@@ -2,6 +2,7 @@ import {
   boolean,
   doublePrecision,
   index,
+  integer,
   jsonb,
   pgEnum,
   pgTable,
@@ -21,6 +22,24 @@ export const serviceCategoryDescriptions = pgTable("ServiceCategoryDescription",
   createdAt: timestamp("createdAt", { withTimezone: false }).notNull().defaultNow(),
   updatedAt: timestamp("updatedAt", { withTimezone: false }).notNull().defaultNow(),
 });
+// Categories are enum values, so their public view totals live in a dedicated
+// table rather than in the optional display-copy table above.
+export const serviceCategoryViews = pgTable("ServiceCategoryView", {
+  category: text("category").primaryKey(),
+  viewCount: integer("viewCount").notNull().default(0),
+  updatedAt: timestamp("updatedAt", { withTimezone: false }).notNull().defaultNow(),
+});
+// The published text is stored separately from the application so a super
+// administrator can update it without a deployment.  The document value is
+// constrained by the API to the two public pages: `privacy` and `terms`.
+export const legalDocuments = pgTable("LegalDocument", {
+  document: text("document").primaryKey(),
+  content: text("content").notNull(),
+  effectiveDate: text("effectiveDate").notNull(),
+  version: text("version").notNull(),
+  createdAt: timestamp("createdAt", { withTimezone: false }).notNull().defaultNow(),
+  updatedAt: timestamp("updatedAt", { withTimezone: false }).notNull().defaultNow(),
+});
 export const userRole = pgEnum("UserRole", ["USER", "AGENT", "PROVINCE_MANAGER", "SUPER_ADMIN"]);
 export const submissionType = pgEnum("SubmissionType", ["CREATE", "LOCATION_CHANGE"]);
 export const submissionStatus = pgEnum("SubmissionStatus", ["PENDING", "APPROVED", "REJECTED"]);
@@ -37,6 +56,7 @@ export const services = pgTable("Service", {
   phone: text("phone"),
   about: text("about"),
   imageBase64: text("imageBase64"),
+  viewCount: integer("viewCount").notNull().default(0),
   latitude: doublePrecision("latitude").notNull(),
   longitude: doublePrecision("longitude").notNull(),
   createdAt: timestamp("createdAt", { withTimezone: false }).notNull(),
@@ -52,6 +72,7 @@ export const users = pgTable("User", {
   id: text("id").primaryKey(),
   name: text("name"),
   email: text("email").notNull(),
+  phone: text("phone"),
   emailVerified: boolean("emailVerified").notNull().default(false),
   image: text("image"),
   role: userRole("role").notNull().default("USER"),
@@ -137,16 +158,25 @@ export const serviceSubmissions = pgTable("ServiceSubmission", {
   type: submissionType("type").notNull().default("CREATE"),
   status: submissionStatus("status").notNull().default("PENDING"),
   targetServiceId: text("targetServiceId"),
+  // The final directory record created or updated when this submission is
+  // approved.  It lets a super administrator safely edit that published
+  // service later without guessing which directory row belongs to it.
+  publishedServiceId: text("publishedServiceId"),
   submittedBy: text("submittedBy").notNull(),
   reviewedBy: text("reviewedBy"),
   reviewedAt: timestamp("reviewedAt", { withTimezone: false }),
   reviewNote: text("reviewNote"),
+  lastSuperAdminUpdatedBy: text("lastSuperAdminUpdatedBy"),
+  lastSuperAdminUpdatedAt: timestamp("lastSuperAdminUpdatedAt", { withTimezone: false }),
+  lastSuperAdminUpdateNote: text("lastSuperAdminUpdateNote"),
   createdAt: timestamp("createdAt", { withTimezone: false }).notNull().defaultNow(),
   updatedAt: timestamp("updatedAt", { withTimezone: false }).notNull().defaultNow(),
 }, (table) => [
   index("ServiceSubmission_status_district_createdAt_idx").on(table.status, table.district, table.createdAt),
   index("ServiceSubmission_submittedBy_createdAt_idx").on(table.submittedBy, table.createdAt),
   index("ServiceSubmission_targetServiceId_idx").on(table.targetServiceId),
+  index("ServiceSubmission_publishedServiceId_idx").on(table.publishedServiceId),
+  index("ServiceSubmission_lastSuperAdminUpdatedAt_idx").on(table.lastSuperAdminUpdatedAt),
 ]);
 
 export const auditLogs = pgTable("AuditLog", {

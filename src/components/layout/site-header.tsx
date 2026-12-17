@@ -91,6 +91,7 @@ export function SiteHeader() {
     ...(user?.role === "SUPER_ADMIN" ? [
       { href: "/admin/team", label: t("team") },
       { href: "/admin/categories", label: t("manageCategories") },
+      { href: "/admin/legal", label: "Manage legal documents" },
       { href: "/admin/discoveries", label: t("manageDiscoveries") },
       { href: "/admin/activity", label: t("history") },
     ] : []),
