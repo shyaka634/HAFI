@@ -59,7 +59,7 @@ export const verifiedRwandaServices: readonly VerifiedServiceSeed[] = [
     district: "Kicukiro",
     sector: "Nyarugunga",
     address: "Kamashashi, Nyarugunga, Kicukiro, Kigali",
-    phone: "+250 734 885 434",
+    phone: "+250 788 330 247",
     latitude: -1.9786,
     longitude: 30.16791,
     sourceUrl: "https://mapcarta.com/N12950467193",
